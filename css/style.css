@@ -1940,27 +1940,7 @@ body:has(.pagina-perfil) {
 	align-self: stretch;
 }
 
-/* ---------- Login: etapa do código (admin) ---------- */
-
-.codigo-instrucao {
-	font-size: 0.9rem;
-	line-height: 1.5;
-	overflow-wrap: anywhere;
-}
-
-.campo-codigo {
-	font-size: 1.6rem !important;
-	letter-spacing: 0.5em;
-	text-align: center;
-	font-variant-numeric: tabular-nums;
-}
-
-.codigo-acoes {
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	gap: 0.8rem;
-}
+/* ---------- Login: avisos e botões ---------- */
 
 .login-aviso.sucesso {
 	color: #1e7e34;
