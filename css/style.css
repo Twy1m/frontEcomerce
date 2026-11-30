@@ -987,6 +987,83 @@ body.carrinho-aberto {
 	font-weight: 700;
 }
 
+/* entrega e cupom no rodapé do carrinho */
+.carrinho-checkout {
+	display: flex;
+	flex-direction: column;
+	gap: 0.8rem;
+}
+
+.carrinho-campo {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	margin: 0;
+}
+
+.carrinho-rotulo {
+	font-size: 0.8rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+}
+
+.carrinho-select,
+.carrinho-input {
+	width: 100%;
+	min-width: 0;
+	padding: 0.55rem 0.7rem;
+	border: 1px solid rgba(0, 0, 0, 0.2);
+	border-radius: 6px;
+	font: inherit;
+	font-size: 0.9rem;
+	background: #fff;
+	box-sizing: border-box;
+}
+
+.carrinho-input[readonly] {
+	background: #f3f3f3;
+	font-weight: 600;
+}
+
+.carrinho-cupom {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.carrinho-btn-cupom {
+	flex-shrink: 0;
+	padding: 0 1rem;
+	border: 1px solid #000;
+	border-radius: 6px;
+	background: #fff;
+	color: #000;
+	font: inherit;
+	font-size: 0.85rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.carrinho-btn-cupom:hover:not(:disabled) {
+	background: #000;
+	color: #fff;
+}
+
+.carrinho-detalhe {
+	font-size: 0.85rem;
+}
+
+.carrinho-linha {
+	display: flex;
+	justify-content: space-between;
+	font-size: 0.95rem;
+	margin-bottom: -0.6rem;
+}
+
+.carrinho-linha.desconto {
+	color: #1e7e34;
+}
+
 .carrinho-aviso {
 	font-size: 0.85rem;
 }
@@ -2030,4 +2107,233 @@ body:has(.pagina-admin) {
 .admin-estoque-zero {
 	color: #c0392b;
 	white-space: nowrap;
+}
+
+/* ---------- Painel do administrador: abas e gestão ---------- */
+
+.admin-abas {
+	display: flex;
+	gap: 0.2rem;
+	overflow-x: auto;
+	border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+	margin-bottom: -1rem;
+}
+
+.admin-abas [role="tab"] {
+	flex-shrink: 0;
+	padding: 0.7rem 1rem;
+	border: none;
+	border-bottom: 2px solid transparent;
+	background: none;
+	font-size: 0.85rem;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	opacity: 0.6;
+	cursor: pointer;
+}
+
+.admin-abas [role="tab"]:hover {
+	opacity: 1;
+}
+
+.admin-abas [role="tab"][aria-selected="true"] {
+	border-bottom-color: #000;
+	font-weight: 600;
+	opacity: 1;
+}
+
+.admin-painel {
+	display: flex;
+	flex-direction: column;
+	gap: 2.5rem;
+}
+
+a.admin-cartao:hover {
+	border-color: #000;
+}
+
+.admin-barra {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+}
+
+.admin-filtro {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	font-size: 0.8rem;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+}
+
+.admin-filtro select,
+.admin-filtro input {
+	min-width: 180px;
+	padding: 0.55rem 0.7rem;
+	border: 1px solid rgba(0, 0, 0, 0.3);
+	background-color: #fff;
+	font: inherit;
+	font-size: 0.9rem;
+	text-transform: none;
+	letter-spacing: normal;
+}
+
+.admin-filtro-busca {
+	flex: 1;
+}
+
+.admin-acoes {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.8rem 1rem;
+}
+
+.pedido-corpo > .admin-acoes {
+	justify-content: flex-start;
+	padding-top: 0.4rem;
+}
+
+.admin-col-acoes {
+	text-align: right;
+	white-space: nowrap;
+}
+
+.admin-tabela td {
+	vertical-align: middle;
+}
+
+.admin-produto {
+	display: flex;
+	align-items: center;
+	gap: 0.7rem;
+	min-width: 200px;
+}
+
+.admin-produto img {
+	width: 44px;
+	height: 44px;
+	flex-shrink: 0;
+	object-fit: cover;
+	background-color: #f3f3f3;
+}
+
+.admin-produto a:hover {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.admin-descricao {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	max-width: 380px;
+	opacity: 0.75;
+}
+
+.admin-selos {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem;
+}
+
+.admin-selo {
+	padding: 0.1rem 0.45rem;
+	border: 1px solid currentColor;
+	font-size: 0.7rem;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	white-space: nowrap;
+}
+
+.admin-selo.ok {
+	color: #1e7e34;
+}
+
+.admin-selo.off {
+	color: #c0392b;
+}
+
+/* nome de produto clicável na lista de estoque baixo */
+.admin-link {
+	padding: 0;
+	border: none;
+	background: none;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.admin-link:hover {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* campos que ocupam a linha inteira da grade do formulário */
+.admin-campo-largo {
+	grid-column: 1 / -1;
+}
+
+.login-campo textarea {
+	padding: 0.8rem;
+	border: 1px solid rgba(0, 0, 0, 0.3);
+	font: inherit;
+	font-size: 1rem;
+	resize: vertical;
+	outline: none;
+}
+
+.login-campo textarea:focus {
+	border-color: #000;
+}
+
+.admin-marcar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem 1.5rem;
+}
+
+.admin-previa {
+	width: 140px;
+	height: 140px;
+	object-fit: cover;
+	border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.admin-imagens {
+	display: flex;
+	flex-direction: column;
+	gap: 0.8rem;
+	padding: 1rem;
+	border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.admin-imagens legend {
+	padding: 0 0.4rem;
+	font-size: 0.8rem;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+}
+
+.admin-imagens-grade {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.8rem;
+}
+
+.admin-imagem {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.3rem;
+}
+
+.admin-imagem img {
+	width: 90px;
+	height: 90px;
+	object-fit: cover;
+	border: 1px solid rgba(0, 0, 0, 0.12);
 }

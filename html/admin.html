@@ -33,20 +33,107 @@
 					</div>
 				</div>
 
-				<section class="perfil-secao" aria-labelledby="titulo-resumo">
-					<h2 class="perfil-secao-titulo" id="titulo-resumo">Resumo</h2>
-					<div class="admin-resumo">Carregando...</div>
-				</section>
+				<!-- abas: o endereço guarda a aba aberta (admin.html#produtos) -->
+				<div class="admin-abas" role="tablist" aria-label="Seções do painel">
+					<button type="button" role="tab" id="aba-geral" aria-controls="painel-geral" data-aba="geral">Visão geral</button>
+					<button type="button" role="tab" id="aba-pedidos" aria-controls="painel-pedidos" data-aba="pedidos">Pedidos</button>
+					<button type="button" role="tab" id="aba-produtos" aria-controls="painel-produtos" data-aba="produtos">Produtos</button>
+					<button type="button" role="tab" id="aba-categorias" aria-controls="painel-categorias" data-aba="categorias">Categorias</button>
+					<button type="button" role="tab" id="aba-cupons" aria-controls="painel-cupons" data-aba="cupons">Cupons</button>
+				</div>
 
-				<section class="perfil-secao" aria-labelledby="titulo-ultimos">
-					<h2 class="perfil-secao-titulo" id="titulo-ultimos">Últimos pedidos</h2>
-					<div class="admin-pedidos">Carregando...</div>
-				</section>
+				<!-- Visão geral -->
+				<div class="admin-painel" role="tabpanel" id="painel-geral" aria-labelledby="aba-geral">
+					<section class="perfil-secao" aria-labelledby="titulo-resumo">
+						<h2 class="perfil-secao-titulo" id="titulo-resumo">Resumo</h2>
+						<div class="admin-resumo">Carregando...</div>
+					</section>
 
-				<section class="perfil-secao" aria-labelledby="titulo-estoque">
-					<h2 class="perfil-secao-titulo" id="titulo-estoque">Estoque baixo</h2>
-					<div class="admin-estoque">Carregando...</div>
-				</section>
+					<section class="perfil-secao" aria-labelledby="titulo-ultimos">
+						<h2 class="perfil-secao-titulo" id="titulo-ultimos">Últimos pedidos</h2>
+						<div class="admin-ultimos">Carregando...</div>
+					</section>
+
+					<section class="perfil-secao" aria-labelledby="titulo-estoque">
+						<h2 class="perfil-secao-titulo" id="titulo-estoque">Estoque baixo</h2>
+						<div class="admin-estoque">Carregando...</div>
+					</section>
+				</div>
+
+				<!-- Pedidos -->
+				<div class="admin-painel" role="tabpanel" id="painel-pedidos" aria-labelledby="aba-pedidos" hidden>
+					<section class="perfil-secao">
+						<div class="perfil-secao-topo">
+							<h2 class="perfil-secao-titulo">Pedidos</h2>
+						</div>
+						<div class="admin-barra">
+							<label class="admin-filtro">
+								<span>Status</span>
+								<select id="filtro-status">
+									<option value="">Todos</option>
+									<option value="PENDENTE">Pendentes</option>
+									<option value="PAGO">Pagos</option>
+									<option value="ENVIADO">Enviados</option>
+									<option value="ENTREGUE">Entregues</option>
+									<option value="CANCELADO">Cancelados</option>
+								</select>
+							</label>
+						</div>
+						<p class="perfil-aviso" id="aviso-pedidos" role="status" hidden></p>
+						<div class="admin-lista-pedidos pedidos-lista">Carregando...</div>
+					</section>
+				</div>
+
+				<!-- Produtos -->
+				<div class="admin-painel" role="tabpanel" id="painel-produtos" aria-labelledby="aba-produtos" hidden>
+					<section class="perfil-secao">
+						<div class="perfil-secao-topo">
+							<h2 class="perfil-secao-titulo">Produtos</h2>
+							<button type="button" class="btn-secundario" id="btn-novo-produto">Novo produto</button>
+						</div>
+						<div id="form-produto-lugar"></div>
+						<div class="admin-barra">
+							<label class="admin-filtro admin-filtro-busca">
+								<span>Buscar</span>
+								<input type="search" id="busca-produto" placeholder="Nome do produto" autocomplete="off" />
+							</label>
+							<label class="admin-filtro">
+								<span>Categoria</span>
+								<select id="filtro-categoria">
+									<option value="">Todas</option>
+								</select>
+							</label>
+						</div>
+						<p class="perfil-aviso" id="aviso-produtos" role="status" hidden></p>
+						<div class="admin-lista-produtos">Carregando...</div>
+					</section>
+				</div>
+
+				<!-- Categorias -->
+				<div class="admin-painel" role="tabpanel" id="painel-categorias" aria-labelledby="aba-categorias" hidden>
+					<section class="perfil-secao">
+						<div class="perfil-secao-topo">
+							<h2 class="perfil-secao-titulo">Categorias</h2>
+							<button type="button" class="btn-secundario" id="btn-nova-categoria">Nova categoria</button>
+						</div>
+						<div id="form-categoria-lugar"></div>
+						<p class="perfil-aviso" id="aviso-categorias" role="status" hidden></p>
+						<div class="admin-lista-categorias">Carregando...</div>
+					</section>
+				</div>
+
+				<!-- Cupons -->
+				<div class="admin-painel" role="tabpanel" id="painel-cupons" aria-labelledby="aba-cupons" hidden>
+					<section class="perfil-secao">
+						<div class="perfil-secao-topo">
+							<h2 class="perfil-secao-titulo">Cupons</h2>
+							<button type="button" class="btn-secundario" id="btn-novo-cupom">Novo cupom</button>
+						</div>
+						<div id="form-cupom-lugar"></div>
+						<p class="perfil-aviso" id="aviso-cupons" role="status" hidden></p>
+						<div class="admin-lista-cupons">Carregando...</div>
+					</section>
+				</div>
 			</div>
 			<p class="admin-carregando">Conferindo acesso...</p>
 		</main>

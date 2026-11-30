@@ -378,15 +378,52 @@
     const lista = criarElemento('div', 'carrinho-lista')
 
     const rodape = criarElemento('div', 'carrinho-rodape')
-    const linhaTotal = criarElemento('div', 'carrinho-total')
-    const valorTotal = criarElemento('span')
-    linhaTotal.append(criarElemento('span', '', 'Subtotal'), valorTotal)
+
+    // entrega e cupom: só aparecem para quem está logado (o backend exige login nos dois)
+    const blocoCheckout = criarElemento('div', 'carrinho-checkout')
+
+    const blocoEntrega = criarElemento('div', 'carrinho-campo')
+    const rotuloEntrega = criarElemento('label', 'carrinho-rotulo', 'Entregar em')
+    rotuloEntrega.htmlFor = 'carrinho-endereco'
+    const selectEndereco = criarElemento('select', 'carrinho-select')
+    selectEndereco.id = 'carrinho-endereco'
+    const semEndereco = criarElemento('p', 'carrinho-detalhe', 'Carregando endereços...')
+    blocoEntrega.append(rotuloEntrega, selectEndereco, semEndereco)
+    selectEndereco.hidden = true
+
+    const blocoCupom = criarElemento('form', 'carrinho-campo')
+    const rotuloCupom = criarElemento('label', 'carrinho-rotulo', 'Cupom de desconto')
+    rotuloCupom.htmlFor = 'carrinho-cupom'
+    const linhaCupom = criarElemento('div', 'carrinho-cupom')
+    const inputCupom = criarElemento('input', 'carrinho-input')
+    inputCupom.id = 'carrinho-cupom'
+    inputCupom.placeholder = 'Ex.: BEMVINDO10'
+    inputCupom.maxLength = 50
+    inputCupom.autocomplete = 'off'
+    const btnCupom = criarElemento('button', 'carrinho-btn-cupom', 'Aplicar')
+    btnCupom.type = 'submit'
+    linhaCupom.append(inputCupom, btnCupom)
+    blocoCupom.append(rotuloCupom, linhaCupom)
+
+    blocoCheckout.append(blocoEntrega, blocoCupom)
+
+    const criarLinhaValor = (rotulo, classe) => {
+        const linha = criarElemento('div', classe)
+        const nome = criarElemento('span', '', rotulo)
+        const valor = criarElemento('span')
+        linha.append(nome, valor)
+        return { linha, nome, valor }
+    }
+    const linhaSubtotal = criarLinhaValor('Subtotal', 'carrinho-linha')
+    const linhaDesconto = criarLinhaValor('Desconto', 'carrinho-linha desconto')
+    const linhaTotal = criarLinhaValor('Subtotal', 'carrinho-total')
+
     const aviso = criarElemento('p', 'carrinho-aviso')
     aviso.setAttribute('role', 'status')
     aviso.hidden = true
     const btnFinalizar = criarElemento('button', 'btn-login', 'Finalizar compra')
     btnFinalizar.type = 'button'
-    rodape.append(linhaTotal, aviso, btnFinalizar)
+    rodape.append(blocoCheckout, linhaSubtotal.linha, linhaDesconto.linha, linhaTotal.linha, aviso, btnFinalizar)
 
     painel.append(topo, lista, rodape)
 
@@ -408,6 +445,104 @@
         contador.hidden = !qtd
     }
 
+    // ---------- endereço de entrega ----------
+    let enderecos = null // null = ainda não buscou nesta página
+
+    function resumoEndereco(e) {
+        const rua = `${e.logradouro}, ${e.numero}${e.complemento ? ` - ${e.complemento}` : ''}`
+        return `${e.apelido ? `${e.apelido}: ` : ''}${rua} · ${e.cidade}/${e.estado}`
+    }
+
+    function mostrarEnderecos() {
+        const escolhido = selectEndereco.value
+        selectEndereco.innerHTML = ''
+
+        selectEndereco.hidden = enderecos.length === 0
+        semEndereco.hidden = enderecos.length > 0
+        if (!enderecos.length) {
+            semEndereco.textContent = ''
+            const link = criarElemento('a', '', 'Cadastre um endereço no seu perfil')
+            link.href = `${PASTA_HTML}perfil.html`
+            semEndereco.append(link, document.createTextNode(' para finalizar a compra.'))
+            return
+        }
+
+        enderecos.forEach((e) => {
+            const opcao = criarElemento('option', '', resumoEndereco(e))
+            opcao.value = e.codEndereco
+            selectEndereco.appendChild(opcao)
+        })
+        // mantém a escolha da pessoa; se não tiver, o principal
+        const principal = enderecos.find((e) => e.principal) || enderecos[0]
+        const aindaExiste = enderecos.some((e) => String(e.codEndereco) === escolhido)
+        selectEndereco.value = aindaExiste ? escolhido : principal.codEndereco
+    }
+
+    async function carregarEnderecos() {
+        if (!estaLogado() || enderecos !== null) return
+        try {
+            enderecos = await api('/enderecos')
+            mostrarEnderecos()
+        } catch (err) {
+            if (err.status === 401) return sessaoExpirou()
+            semEndereco.hidden = false
+            semEndereco.textContent = 'Não foi possível carregar seus endereços.'
+        }
+        if (estaAberto()) renderizar()
+    }
+
+    // ---------- cupom ----------
+    // O desconto é recalculado aqui a cada mudança no carrinho (a mesma conta do backend,
+    // em centavos). O valor que vale é o que o backend calcula na hora do pedido.
+    let cupom = null // { codigo, percentual }
+
+    function descontoCentavos() {
+        if (!cupom) return 0
+        const subtotal = centavos(carrinho.subtotal)
+        return Math.min(subtotal, Math.round((subtotal * cupom.percentual) / 100))
+    }
+
+    function mostrarCupom() {
+        if (cupom) inputCupom.value = cupom.codigo
+        inputCupom.readOnly = Boolean(cupom)
+        btnCupom.textContent = cupom ? 'Remover' : 'Aplicar'
+    }
+
+    function tirarCupom() {
+        cupom = null
+        inputCupom.value = ''
+        mostrarCupom()
+    }
+
+    blocoCupom.addEventListener('submit', async (e) => {
+        e.preventDefault()
+        if (cupom) {
+            tirarCupom()
+            aviso.hidden = true
+            renderizar()
+            inputCupom.focus()
+            return
+        }
+
+        const codigo = inputCupom.value.trim()
+        if (!codigo) return avisar('Digite o código do cupom.')
+
+        btnCupom.disabled = true
+        try {
+            await enviarTodosPendentes() // o backend confere o cupom com o carrinho salvo
+            const dados = await api('/cupons/validar', { method: 'POST', body: { codigo } })
+            cupom = { codigo: dados.codigo, percentual: dados.percentual }
+            mostrarCupom()
+            renderizar()
+            avisar(`Cupom ${dados.codigo} aplicado: ${dados.percentual}% de desconto.`, 'sucesso')
+        } catch (err) {
+            if (err.status === 401) return sessaoExpirou()
+            avisar(mensagemDeErro(err)) // ex.: "Esse cupom expirou"
+        } finally {
+            btnCupom.disabled = false
+        }
+    })
+
     // ---------- abrir / fechar ----------
     let ultimoFoco = null
     const estaAberto = () => document.body.classList.contains('carrinho-aberto')
@@ -424,6 +559,7 @@
             avisoGuardado = null
         }
         prepararCache().catch((err) => avisar(mensagemDeErro(err))) // só vai ao servidor se o cache venceu
+        carregarEnderecos()
     }
 
     function fechar() {
@@ -530,7 +666,17 @@
 
         rodape.hidden = false
         carrinho.itens.forEach((item) => lista.appendChild(criarItem(item)))
-        valorTotal.textContent = formatarPreco(carrinho.subtotal)
+
+        // sem cupom: só "Subtotal". Com cupom: Subtotal, Desconto e Total.
+        const desconto = descontoCentavos()
+        linhaSubtotal.linha.hidden = linhaDesconto.linha.hidden = !cupom
+        linhaSubtotal.valor.textContent = formatarPreco(carrinho.subtotal)
+        linhaDesconto.nome.textContent = cupom ? `Desconto (${cupom.codigo})` : 'Desconto'
+        linhaDesconto.valor.textContent = `− ${formatarPreco(desconto / 100)}`
+        linhaTotal.nome.textContent = cupom ? 'Total' : 'Subtotal'
+        linhaTotal.valor.textContent = formatarPreco((centavos(carrinho.subtotal) - desconto) / 100)
+
+        blocoCheckout.hidden = !estaLogado()
 
         if (!estaLogado()) {
             btnFinalizar.textContent = 'Entrar para finalizar'
@@ -540,7 +686,8 @@
             btnFinalizar.textContent = 'Finalizar compra'
             // com item indisponível o backend recusa o pedido, então avisa antes
             const temProblema = carrinho.itens.some((i) => !i.disponivel)
-            btnFinalizar.disabled = temProblema
+            const faltaEndereco = !enderecos?.length // ainda carregando ou nenhum cadastrado
+            btnFinalizar.disabled = temProblema || faltaEndereco
             if (temProblema) avisar('Ajuste ou remova os itens indisponíveis para finalizar.')
         }
 
@@ -558,7 +705,14 @@
         aviso.hidden = true
         try {
             await enviarTodosPendentes() // o pedido precisa sair com as quantidades da tela
-            const pedido = await api('/pedidos', { method: 'POST' })
+            const pedido = await api('/pedidos', {
+                method: 'POST',
+                body: {
+                    idEndereco: Number(selectEndereco.value),
+                    ...(cupom && { codigo_cupom: cupom.codigo })
+                }
+            })
+            tirarCupom() // o uso do cupom foi gasto neste pedido
             definir({ ...carrinhoVazio(donoAtual()), atualizadoEm: Date.now() }) // o backend esvaziou o carrinho
 
             const vazio = lista.querySelector('.carrinho-vazio')
@@ -566,11 +720,15 @@
             vazio?.prepend(criarElemento('p', 'carrinho-sucesso', `Pedido${numero} realizado com sucesso!`))
         } catch (err) {
             if (err.status === 401) return sessaoExpirou() // os itens continuam no carrinho
-            avisar(mensagemDeErro(err)) // ex.: "Só temos 2 unidade(s) de ..."
-            buscarDoServidor().catch(() => {})
-        } finally {
-            btnFinalizar.disabled = false
-            if (estaLogado() && carrinho.itens.length) btnFinalizar.textContent = 'Finalizar compra'
+            // ex.: "Só temos 2 unidade(s) de ...", "Esse cupom expirou", "Endereço não encontrado"
+            const mensagem = mensagemDeErro(err)
+            if (/cupom/i.test(mensagem)) tirarCupom() // deixou de valer entre aplicar e finalizar
+            if (err.status === 404 && /endere/i.test(mensagem)) enderecos = null // apagado em outra aba
+            await buscarDoServidor().catch(() => {})
+            await carregarEnderecos()
+            btnFinalizar.textContent = 'Finalizar compra'
+            if (estaAberto()) renderizar() // reativa o botão conforme o estado atual
+            avisar(mensagem)
         }
     })
 

@@ -533,6 +533,20 @@ function criarPedido(pedido) {
     totais.appendChild(linhaTotal('Total', formatarPreco(pedido.valor_total)))
     corpo.appendChild(totais)
 
+    // cópia do endereço feita na compra (pedidos antigos não têm)
+    const entrega = pedido.endereco_entrega
+    if (entrega) {
+        const complemento = entrega.complemento ? ` - ${entrega.complemento}` : ''
+        const cep = `${entrega.cep.slice(0, 5)}-${entrega.cep.slice(5)}`
+        corpo.appendChild(
+            criarElemento(
+                'p',
+                'pedido-detalhe',
+                `Entrega: ${entrega.logradouro}, ${entrega.numero}${complemento} · ${entrega.bairro} · ${entrega.cidade}/${entrega.estado} · CEP ${cep}`
+            )
+        )
+    }
+
     // o backend só deixa o próprio usuário cancelar enquanto está PENDENTE
     if (pedido.status === 'PENDENTE') {
         const btnCancelar = criarBotao('Cancelar pedido', 'btn-link perigo')
