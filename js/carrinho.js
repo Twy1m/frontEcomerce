@@ -8,7 +8,7 @@
 //
 // Outras páginas usam window.carrinho.adicionar(produto, quantidade) e window.carrinho.abrir().
 ;(() => {
-    const API_URL = 'http://localhost:3000'
+    const API_URL = 'https://backecomerce-production.up.railway.app'
     const CHAVE = 'carrinho'
     const VALIDADE_CACHE = 2 * 60 * 1000 // 2 minutos
     const ESPERA_ENVIO = 700 // ms sem clicar antes de mandar a quantidade

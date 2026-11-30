@@ -1,7 +1,7 @@
 // Página de produtos com filtros. A URL é a fonte da verdade:
 // produtos.html?categoria=2&precoMax=3000&emEstoque=true&ordenar=preco_asc
 // Assim o link pode ser compartilhado e o "voltar" do navegador desfaz o último filtro.
-const API_URL = 'http://localhost:3000'
+const API_URL = 'https://backecomerce-production.up.railway.app'
 
 const FILTROS = ['categoria', 'busca', 'precoMin', 'precoMax', 'promocao', 'emEstoque', 'ordenar']
 
