@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:3000'
+const API_URL = 'https://backecomerce-production.up.railway.app'
 
 // 1ª etapa: e-mail e senha
 const form = document.querySelector('.form-login:not(.form-codigo)')

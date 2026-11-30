@@ -3,7 +3,7 @@
 // Proteção de acesso: o tipo salvo no localStorage NÃO é confiável (qualquer um edita).
 // A página só aparece depois que o servidor confirma em GET /usuarios/me que é admin.
 // E mesmo que alguém force a página a aparecer, os dados vêm de rotas com "somenteAdmin".
-const API_URL = 'http://localhost:3000'
+const API_URL = 'https://backecomerce-production.up.railway.app'
 const ESTOQUE_BAIXO = 3
 
 const irParaLogin = () => window.location.replace(`./login.html?voltar=${encodeURIComponent('admin.html')}`)

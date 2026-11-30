@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:3000'
+const API_URL = 'https://backecomerce-production.up.railway.app'
 
 const irParaLogin = () =>
     window.location.replace(`./login.html?voltar=${encodeURIComponent('perfil.html')}`)
