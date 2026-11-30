@@ -258,6 +258,86 @@ function renderizarTitulo(estado) {
     document.title = `${texto} | E-comerce`
 }
 
+// ---------- favoritos (coração nos cards) ----------
+
+const estaLogado = () => Boolean(localStorage.getItem('token'))
+let favoritos = new Set() // codProduto dos favoritos de quem está logado
+
+async function apiFavoritos(rota = '', { method = 'GET', body } = {}) {
+    const resposta = await fetch(`${API_URL}/favoritos${rota}`, {
+        method,
+        headers: { 'Content-Type': 'application/json', authorization: `Bearer ${localStorage.getItem('token')}` },
+        body: body ? JSON.stringify(body) : undefined
+    })
+    const dados = resposta.status === 204 ? null : await resposta.json()
+    if (!resposta.ok) {
+        if (resposta.status === 401) localStorage.removeItem('token')
+        const erro = new Error(dados?.message || 'Algo deu errado')
+        erro.status = resposta.status
+        throw erro
+    }
+    return dados
+}
+
+// busca os favoritos uma vez só; os cards já desenhados são atualizados quando chegar
+async function carregarFavoritos() {
+    if (!estaLogado()) return
+    try {
+        const lista = await apiFavoritos()
+        favoritos = new Set(lista.map((f) => f.idProduto))
+        grid.querySelectorAll('.btn-fav-card').forEach(pintarCoracao)
+    } catch {
+        // sem favoritos, os corações só ficam vazios
+    }
+}
+
+function pintarCoracao(btn) {
+    const ativo = favoritos.has(Number(btn.dataset.id))
+    btn.textContent = ativo ? '♥' : '♡'
+    btn.classList.toggle('ativo', ativo)
+    btn.setAttribute('aria-pressed', ativo)
+    btn.setAttribute('aria-label', ativo ? 'Remover dos favoritos' : 'Adicionar aos favoritos')
+}
+
+function criarCoracao(produto) {
+    const btn = criarElemento('button', 'btn-fav-card')
+    btn.type = 'button'
+    btn.dataset.id = produto.codProduto
+    pintarCoracao(btn)
+
+    btn.addEventListener('click', async () => {
+        // sem login: vai entrar e depois volta para esta mesma lista (com os filtros)
+        if (!estaLogado()) {
+            window.location.href = `./login.html?voltar=${encodeURIComponent(`produtos.html${window.location.search}`)}`
+            return
+        }
+
+        const id = produto.codProduto
+        const era = favoritos.has(id)
+        // muda na hora; se o servidor recusar, desfaz
+        era ? favoritos.delete(id) : favoritos.add(id)
+        pintarCoracao(btn)
+        btn.disabled = true
+        try {
+            if (era) await apiFavoritos(`/${id}`, { method: 'DELETE' })
+            else await apiFavoritos('', { method: 'POST', body: { idProduto: id } })
+        } catch (err) {
+            if (err.status === 409) favoritos.add(id) // já era favorito
+            else if (err.status === 404 && era) favoritos.delete(id) // já não era
+            else {
+                era ? favoritos.add(id) : favoritos.delete(id)
+                if (err.status === 401) {
+                    window.location.href = `./login.html?voltar=${encodeURIComponent(`produtos.html${window.location.search}`)}`
+                }
+            }
+            pintarCoracao(btn)
+        } finally {
+            btn.disabled = false
+        }
+    })
+    return btn
+}
+
 // ---------- cards ----------
 
 function criarCard(produto) {
@@ -295,7 +375,11 @@ function criarCard(produto) {
     )
 
     card.append(cardImg, content)
-    return card
+
+    // o coração fica fora do <a> (botão dentro de link não é permitido) e é posicionado por cima da foto
+    const item = criarElemento('div', 'card-item')
+    item.append(card, criarCoracao(produto))
+    return item
 }
 
 function mostrarMensagem(texto, { comLimpar = false } = {}) {
@@ -377,4 +461,5 @@ async function iniciar() {
     carregar()
 }
 
+carregarFavoritos()
 iniciar()

@@ -1,7 +1,6 @@
 // Barra de categorias + busca, logo abaixo do header. Só a página de produtos (produtos.html) inclui este script.
 //
-// - As categorias vêm do backend e ficam guardadas por 10 minutos no sessionStorage
-//   (trocar de página não faz outra requisição).
+// - As categorias vêm do backend a cada carregamento (sem cache, para novas aparecerem na hora).
 // - A busca mostra sugestões enquanto a pessoa digita (no máximo 6, só depois de parar de digitar).
 // - Na página de produtos, clicar numa categoria ou buscar só troca os filtros, sem recarregar
 //   (o produtos.js registra window.filtrosProdutos). Nas outras páginas, vai para produtos.html.
@@ -10,8 +9,6 @@
 // window.navbar.marcar({ categoria, busca }) acende a categoria certa e preenche a busca.
 ;(() => {
     const API_URL = 'https://backecomerce-production.up.railway.app'
-    const CHAVE_CATEGORIAS = 'categorias'
-    const VALIDADE_CATEGORIAS = 10 * 60 * 1000
     const ESPERA_SUGESTOES = 250
     const MIN_LETRAS = 2
 
@@ -34,36 +31,27 @@
         return `${PASTA_HTML}produtos.html${query ? `?${query}` : ''}`
     }
 
-    // ---------- categorias (com cache) ----------
+    // ---------- categorias ----------
+    // Sempre vêm direto do backend, para uma categoria nova aparecer na hora.
+    // (A navbar e os filtros do produtos.js dividem a mesma requisição.)
     let promessaCategorias = null
+
+    // limpa o cache antigo (versões anteriores guardavam as categorias por 10 min)
+    try {
+        sessionStorage.removeItem('categorias')
+    } catch {
+        // sem sessionStorage: nada a limpar
+    }
 
     function categorias() {
         if (promessaCategorias) return promessaCategorias
-
-        try {
-            const salvo = JSON.parse(sessionStorage.getItem(CHAVE_CATEGORIAS))
-            if (salvo && Date.now() - salvo.em < VALIDADE_CATEGORIAS) {
-                promessaCategorias = Promise.resolve(salvo.lista)
-                return promessaCategorias
-            }
-        } catch {
-            // cache estragado: busca de novo
-        }
 
         promessaCategorias = fetch(`${API_URL}/categorias`)
             .then((r) => {
                 if (!r.ok) throw new Error('Erro ao carregar categorias')
                 return r.json()
             })
-            .then((lista) => {
-                const ordenada = [...lista].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
-                try {
-                    sessionStorage.setItem(CHAVE_CATEGORIAS, JSON.stringify({ em: Date.now(), lista: ordenada }))
-                } catch {
-                    // sem sessionStorage: segue sem cache
-                }
-                return ordenada
-            })
+            .then((lista) => [...lista].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')))
             .catch((err) => {
                 promessaCategorias = null // deixa tentar de novo depois
                 throw err

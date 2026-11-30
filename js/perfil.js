@@ -26,6 +26,8 @@ const btnNovoEndereco = document.querySelector('#btn-novo-endereco')
 const avisoEnderecos = document.querySelector('#aviso-enderecos')
 const listaPedidos = document.querySelector('.pedidos-lista')
 const avisoPedidos = document.querySelector('#aviso-pedidos')
+const listaFavoritos = document.querySelector('.favoritos-lista')
+const avisoFavoritos = document.querySelector('#aviso-favoritos')
 
 // ---------- utilidades ----------
 
@@ -568,9 +570,77 @@ function criarPedido(pedido) {
     return cartao
 }
 
+// ---------- favoritos ----------
+
+async function carregarFavoritos() {
+    try {
+        const favoritos = await api('/favoritos')
+        renderizarFavoritos(favoritos)
+    } catch (err) {
+        listaFavoritos.textContent = err.message
+    }
+}
+
+function renderizarFavoritos(favoritos) {
+    listaFavoritos.innerHTML = ''
+    if (!favoritos.length) {
+        const vazio = criarElemento('p', 'perfil-vazio')
+        const link = criarElemento('a', '', 'Ver produtos')
+        link.href = './produtos.html'
+        vazio.append('Você ainda não favoritou nenhum produto. Toque no ♡ de um produto para guardá-lo aqui. ', link)
+        listaFavoritos.appendChild(vazio)
+        return
+    }
+    favoritos.forEach((f) => listaFavoritos.appendChild(criarFavorito(f.produto)))
+}
+
+function criarFavorito(produto) {
+    const cartao = criarElemento('div', 'favorito-cartao')
+    const linkProduto = `./produto.html?id=${produto.codProduto}`
+
+    const linkImg = criarElemento('a', 'favorito-img')
+    linkImg.href = linkProduto
+    const img = criarElemento('img')
+    img.src = produto.imagem_principal
+    img.alt = produto.nome
+    img.loading = 'lazy'
+    linkImg.appendChild(img)
+    if (produto.estoque <= 0) linkImg.appendChild(criarElemento('span', 'card-selo esgotado', 'Esgotado'))
+
+    const info = criarElemento('div', 'favorito-info')
+    if (produto.categoria) info.appendChild(criarElemento('span', 'favorito-categoria', produto.categoria.nome))
+    const nome = criarElemento('a', 'favorito-nome', produto.nome)
+    nome.href = linkProduto
+    info.append(nome, criarElemento('span', 'favorito-preco', formatarPreco(produto.preco)))
+
+    const btnRemover = criarBotao('Remover', 'btn-link perigo')
+    btnRemover.setAttribute('aria-label', `Remover ${produto.nome} dos favoritos`)
+    btnRemover.addEventListener('click', async () => {
+        btnRemover.disabled = true
+        try {
+            await api(`/favoritos/${produto.codProduto}`, { method: 'DELETE' })
+        } catch (err) {
+            // 404 = já tinha saído dos favoritos (ex.: removido em outra aba): segue removendo da tela
+            if (!/não está nos seus favoritos/i.test(err.message)) {
+                avisar(avisoFavoritos, err.message)
+                btnRemover.disabled = false
+                return
+            }
+        }
+        cartao.remove()
+        avisar(avisoFavoritos, `${produto.nome} saiu dos favoritos.`, 'sucesso')
+        if (!listaFavoritos.children.length) renderizarFavoritos([])
+    })
+    info.appendChild(btnRemover)
+
+    cartao.append(linkImg, info)
+    return cartao
+}
+
 // ---------- início ----------
 if (localStorage.getItem('token')) {
     carregarDados()
     carregarEnderecos()
+    carregarFavoritos()
     carregarPedidos()
 }
