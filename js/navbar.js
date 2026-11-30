@@ -1,4 +1,4 @@
-// Barra de categorias + busca, logo abaixo do header. Incluída em todas as páginas.
+// Barra de categorias + busca, logo abaixo do header. Só a página de produtos (produtos.html) inclui este script.
 //
 // - As categorias vêm do backend e ficam guardadas por 10 minutos no sessionStorage
 //   (trocar de página não faz outra requisição).
@@ -9,7 +9,7 @@
 // window.navbar.categorias() devolve a lista de categorias (o produtos.js usa).
 // window.navbar.marcar({ categoria, busca }) acende a categoria certa e preenche a busca.
 ;(() => {
-    const API_URL = 'https://backecomerce-production.up.railway.app'
+    const API_URL = 'http://localhost:3000'
     const CHAVE_CATEGORIAS = 'categorias'
     const VALIDADE_CATEGORIAS = 10 * 60 * 1000
     const ESPERA_SUGESTOES = 250
